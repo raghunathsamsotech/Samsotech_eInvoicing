@@ -237,17 +237,17 @@ body.asmwide .wrap{max-width:none;padding-left:12px;padding-right:12px}body.asmw
 <div id="modal" class="modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mcard"><div class="mhead"><h2 id="mt"></h2><div class="hb"><button type="button" class="cpy" id="mcopyall" data-all="1">Copy all details</button><button type="button" id="mclose" aria-label="Close">✕</button></div></div><div id="mbody"></div></div></div>
 <div id="auth"><div class="acard">
 <h1>Samsotech eInvoicing Dashboard</h1><p class="asub">Sign in to continue</p>
-<form id="fLogin"><label>Username<input id="lu" autocomplete="username" autocapitalize="none" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label><button id="bLogin" type="submit">Sign in</button></form><p class="asub" style="margin:10px 0 0;font-size:11px">Page version 12e</p>
+<form id="fLogin"><label>Username<input id="lu" autocomplete="username" autocapitalize="none" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label><button id="bLogin" type="submit">Sign in</button></form><p class="asub" style="margin:10px 0 0;font-size:11px">Page version 12f</p>
 <form id="fChange" style="display:none"><p class="ahint"><b>Set a new password.</b> This is your first sign-in, so please replace the temporary password. Use at least 8 characters, with an uppercase letter, a lowercase letter and a number.</p><label>New password<input id="np" type="password" autocomplete="new-password" required></label><label>Confirm new password<input id="np2" type="password" autocomplete="new-password" required></label><button id="bChange" type="submit">Save password and continue</button></form>
 <div class="amsg" id="amsg" role="alert"></div>
 </div></div>
 <header><div class="wrap"><div class="top">
 <div><h1>Samsotech eInvoicing Dashboard</h1><p class="sub" id="sub">&nbsp;</p></div>
-<div class="stamp">Last refreshed<b id="when">Loading…</b><div class="live" id="live"><i></i><span id="livetxt">Connecting to Google Sheet…</span></div><button id="rf" type="button">Refresh now</button> <button id="lo" type="button">Sign out</button><div class="live" style="margin-top:6px">Signed in as&nbsp;<span id="who"></span></div><div class="live" style="margin-top:2px;opacity:.7">Page version 12e · copy icons</div></div>
+<div class="stamp">Last refreshed<b id="when">Loading…</b><div class="live" id="live"><i></i><span id="livetxt">Connecting to Google Sheet…</span></div><button id="rf" type="button">Refresh now</button> <button id="lo" type="button">Sign out</button><div class="live" style="margin-top:6px">Signed in as&nbsp;<span id="who"></span></div><div class="live" style="margin-top:2px;opacity:.7">Page version 12f · copy icons</div></div>
 </div></div></header>
 <div class="wrap"><main>
 <div id="banner"></div>
-<div class="toprow"><div class="tabs" id="tabs"><button type="button" class="tab on" data-v="1">Implementation Status</button><button type="button" class="tab" data-v="2">Order Summary</button><button type="button" class="tab" data-v="3">Source System Analysis</button><button type="button" class="tab" id="tabUpd" data-v="4" style="display:none">Update Data</button><button type="button" class="tab" id="tabPlan" data-v="5" style="display:none">Project Plan</button><button type="button" class="tab" id="tabAsm" data-v="6">Assessment</button></div>
+<div class="toprow"><div class="tabs" id="tabs"><button type="button" class="tab on" data-v="1">Implementation Status</button><button type="button" class="tab" data-v="2">Order Summary</button><button type="button" class="tab" data-v="3">Source System Analysis</button><button type="button" class="tab" id="tabUpd" data-v="4" style="display:none">Update Data</button><button type="button" class="tab" id="tabPlan" data-v="5" style="display:none">Project Plan</button><button type="button" class="tab" id="tabAsm" data-v="6" style="display:none">Assessment</button></div>
 <div class="gbar" id="gbar"></div></div>
 <div id="v1">
 <section class="card summary">
@@ -676,6 +676,7 @@ function load0(){
   LASTLOAD=Date.now();var sig=JSON.stringify([r.rows,r.role,r.ex,r.dv,r.plan]);
   if(sig!==DSIG){DSIG=sig;ROLE=r.role||"Viewer";DV=r.dv||{};SRV_EX=Array.isArray(r.ex);if(SRV_EX)EX=r.ex;ALL=fromRows(r.rows);applyEx();hideAuth();renderAll();applyRole()}else hideAuth();
   if(typeof planOnData==="function")planOnData(r.plan||"");
+  asmOnData(!!r.asm);
   var d=new Date();$("when").textContent=d.toLocaleString([], {day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
   setLive(true,"Live · auto-refresh every "+CFG.REFRESH_SEC+"s")})
  .catch(function(e){if(TOKEN)hideAuth();$("when").textContent="Not connected";setLive(false,e.message||"error");if(ALL.length){hideAuth();renderAll()}else{$("hl").textContent="Unable to load the dashboard data.";$("hp").textContent="Press Refresh now to try again."}})}
@@ -691,13 +692,18 @@ initUpd();
 ["sfq","sf1","sf2"].forEach(function(id){$(id).addEventListener("input",renderSrc)});
 ["xq","xf1","xf2","xf3"].forEach(function(id){$(id).addEventListener("input",renderTx)});
 $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;TAB=b.getAttribute("data-v");Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(x){x.className="tab"+(x===b?" on":"")});$("v1").style.display=TAB==="1"?"block":"none";$("v2").style.display=TAB==="2"?"block":"none";$("v3").style.display=TAB==="3"?"block":"none";$("v4").style.display=TAB==="4"?"block":"none";$("gbar").style.visibility=TAB==="4"?"hidden":"visible"});
+/* Assessment access comes from Login column G; without it the tab is hidden and the embedded app is unloaded */
+function asmOnData(ok){$("tabAsm").style.display=ok?"":"none";
+ if(!ok){var f=$("asmFrame");if(f.getAttribute("src")){f.removeAttribute("src");f.src="about:blank";f.removeAttribute("src")}ASM_LOADED=false;
+  if(TAB==="6")$("tabs").querySelector('[data-v="1"]').click()}}
+var ASM_LOADED=false;
 /* Assessment tab: the assessment web app is shown inside the page (loaded the first time the tab is opened) */
-(function(){var f=$("asmFrame"),ld=$("asmLoad"),loaded=false;$("asmOpen").href=CFG.ASSESS_URL;
+(function(){var f=$("asmFrame"),ld=$("asmLoad");$("asmOpen").href=CFG.ASSESS_URL;
  function load(){ld.style.display="flex";f.src=CFG.ASSESS_URL}
  f.addEventListener("load",function(){if(f.src)ld.style.display="none"});
  $("asmReload").addEventListener("click",load);
  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;var on=b.getAttribute("data-v")==="6";$("v6").style.display=on?"block":"none";document.body.classList.toggle("asmwide",on);
-  if(on){$("gbar").style.visibility="hidden";if(!loaded){loaded=true;load()}}})})();
+  if(on){$("gbar").style.visibility="hidden";if(!ASM_LOADED){ASM_LOADED=true;load()}}})})();
 ["q","ph","st"].forEach(function(id){document.getElementById(id).addEventListener("input",renderTable)});
 document.getElementById("rf").addEventListener("click",load);
 document.getElementById("gbar").addEventListener("change",function(e){var id=e.target.id;if(id==="gsel")GSEL=e.target.value;else if(id==="esel")ESEL=e.target.value;else return;renderAll()});
