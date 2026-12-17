@@ -216,9 +216,7 @@ body:not(.ed) .editcol{display:none}
 #rpt .rf{margin-top:24px;padding-top:8px;border-top:1px solid #d5dde6;color:#5b6b7e;font-size:10px}
 #rpt .pill{border:1px solid currentColor}
 @media print{
- @page{size:A4 landscape;margin:0}
- body.prt #rpt{padding:11mm 11mm 15mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
- body.prt #rpt .rfoot{display:block;position:fixed;left:0;right:0;bottom:5mm;text-align:center;font-size:9px;color:#5b6b7e;letter-spacing:.04em}
+ @page{size:A4 landscape;margin:14mm 11mm 13mm}
  body.prt{background:#fff!important}
  body.prt>*:not(#rpt){display:none!important}
  body.prt #rpt{display:block!important}
@@ -243,13 +241,13 @@ body.asmwide .wrap{max-width:none;padding-left:12px;padding-right:12px}body.asmw
 <div id="modal" class="modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mcard"><div class="mhead"><h2 id="mt"></h2><div class="hb"><button type="button" class="cpy" id="mcopyall" data-all="1">Copy all details</button><button type="button" id="mclose" aria-label="Close">✕</button></div></div><div id="mbody"></div></div></div>
 <div id="auth"><div class="acard">
 <h1>Samsotech eInvoicing Dashboard</h1><p class="asub">Sign in to continue</p>
-<form id="fLogin"><label>Username<input id="lu" autocomplete="username" autocapitalize="none" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label><button id="bLogin" type="submit">Sign in</button></form><p class="asub" style="margin:10px 0 0;font-size:11px">Page version 12j</p>
+<form id="fLogin"><label>Username<input id="lu" autocomplete="username" autocapitalize="none" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label><button id="bLogin" type="submit">Sign in</button></form><p class="asub" style="margin:10px 0 0;font-size:11px">Page version 12k</p>
 <form id="fChange" style="display:none"><p class="ahint"><b>Set a new password.</b> This is your first sign-in, so please replace the temporary password. Use at least 8 characters, with an uppercase letter, a lowercase letter and a number.</p><label>New password<input id="np" type="password" autocomplete="new-password" required></label><label>Confirm new password<input id="np2" type="password" autocomplete="new-password" required></label><button id="bChange" type="submit">Save password and continue</button></form>
 <div class="amsg" id="amsg" role="alert"></div>
 </div></div>
 <header><div class="wrap"><div class="top">
 <div><h1>Samsotech eInvoicing Dashboard</h1><p class="sub" id="sub">&nbsp;</p></div>
-<div class="stamp">Last refreshed<b id="when">Loading…</b><div class="live" id="live"><i></i><span id="livetxt">Connecting to Google Sheet…</span></div><button id="rf" type="button">Refresh now</button> <button id="lo" type="button">Sign out</button><div class="live" style="margin-top:6px">Signed in as&nbsp;<span id="who"></span></div><div class="live" style="margin-top:2px;opacity:.7">Page version 12j · copy icons</div></div>
+<div class="stamp">Last refreshed<b id="when">Loading…</b><div class="live" id="live"><i></i><span id="livetxt">Connecting to Google Sheet…</span></div><button id="rf" type="button">Refresh now</button> <button id="lo" type="button">Sign out</button><div class="live" style="margin-top:6px">Signed in as&nbsp;<span id="who"></span></div><div class="live" style="margin-top:2px;opacity:.7">Page version 12k · copy icons</div></div>
 </div></div></header>
 <div class="wrap"><main>
 <div id="banner"></div>
@@ -733,8 +731,8 @@ function xcount(t){return Array.prototype.filter.call(t.tBodies[0]?t.tBodies[0].
 function listPdf(v){var r=$("rpt"),t=document.title,f=xfilters(v),tbl=xlist(v),n=xcount(tbl);
  r.innerHTML='<div class="rc"><div><div class="b">Samsotech eInvoicing · '+esc(XV[v].page)+'</div><h1>'+esc(XV[v].t)+'</h1><div class="rfil">'+(f.length?"Filters: "+esc(f.join(" · ")):"No filters applied")+' · '+n+(n===1?" entity":" entities")+'</div></div><div class="m">Generated '+esc(xstamp())+'<br>Prepared by '+esc(USER||"")+'</div></div>';
  var w=document.createElement("div");w.className="xsec long";w.appendChild(tbl);r.appendChild(w);r.insertAdjacentHTML("beforeend",'<div class="rfoot">Samsotech eInvoicing</div>');
- document.body.classList.add("prt");document.title=xname(v,f);
- var done=function(){document.body.classList.remove("prt");document.title=t;r.innerHTML="";window.removeEventListener("afterprint",done)};
+ document.body.classList.add("prt");document.title=xname(v,f);var hf=prtHF(XV[v].page+" · "+XV[v].t,"Generated "+xstamp(),"Samsotech eInvoicing");
+ var done=function(){document.body.classList.remove("prt");document.title=t;r.innerHTML="";hf();window.removeEventListener("afterprint",done)};
  window.addEventListener("afterprint",done);setTimeout(function(){window.print();setTimeout(function(){if(document.body.classList.contains("prt")&&!window.matchMedia("print").matches)done()},1500)},80)}
 function xcell(td){if(td.querySelector(".tick"))return"Completed";if(td.querySelector(".wipm"))return"In progress";if(td.querySelector(".dot"))return"Not started";
  var x=td.textContent.replace(/\s+/g," ").trim();if(x==="–")return"";if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$|^-?\d+(\.\d+)?$/.test(x))return Number(x.replace(/,/g,""));return x}
@@ -1108,8 +1106,19 @@ function buildReport(o){var g=PL.g,L=gtasks(g),A=agg(L),H=health(A),I=geff(g),E=
  if(o.cm){var C=[];L.forEach(function(t){gcm(t.id).slice().reverse().forEach(function(c){C.push([t,c])})});if(C.length)h+='<h2 class="pb">'+n+'. Comments log</h2><table><thead><tr><th>Task</th><th>Date</th><th>By</th><th>Comment</th></tr></thead><tbody>'+C.map(function(x){return '<tr><td>'+x[0].sn+'.'+x[0].tn+' '+esc(x[0].name)+'</td><td style="white-space:nowrap">'+esc(x[1].at)+'</td><td>'+esc(x[1].by)+'</td><td style="white-space:pre-wrap">'+esc(x[1].text)+'</td></tr>'}).join("")+'</tbody></table>'}
  h+='<div class="rf">Working days exclude Saturdays and Sundays. Progress is weighted by task duration. Planned progress is where the project should be today according to the plan dates. Samsotech eInvoicing.</div><div class="rfoot">Samsotech eInvoicing</div>';
  return h}
+/* page header and footer printed on every PDF page (replaces the browser's own, which show the web address) */
+function prtHF(tl,tr,bl){var q=function(x){return '"'+String(x||"").replace(/\\/g,"\\\\").replace(/"/g,'\\"').replace(/[\r\n]+/g," ")+'"'},f='font-family:"Public Sans",Arial,sans-serif;font-size:8.5pt;color:#5b6b7e;';
+ var st=document.createElement("style");st.id="prtHF";
+ st.textContent='@media print{@page{size:A4 landscape;margin:14mm 11mm 13mm;'+
+  '@top-left{content:'+q(tl)+';'+f+'vertical-align:bottom;padding-bottom:3mm;border-bottom:.4pt solid #d5dde6}'+
+  '@top-right{content:'+q(tr)+';'+f+'vertical-align:bottom;padding-bottom:3mm;border-bottom:.4pt solid #d5dde6}'+
+  '@top-center{content:"";border-bottom:.4pt solid #d5dde6}@bottom-center{content:"";border-top:.4pt solid #d5dde6}'+
+  '@bottom-left{content:'+q(bl)+';'+f+'vertical-align:top;padding-top:3mm;border-top:.4pt solid #d5dde6}'+
+  '@bottom-right{content:"Page " counter(page) " of " counter(pages);'+f+'vertical-align:top;padding-top:3mm;border-top:.4pt solid #d5dde6}}}';
+ var o=$("prtHF");if(o)o.remove();document.head.appendChild(st);return function(){st.remove()}}
 function exportPdf(o){var r=$("rpt"),t=document.title;r.innerHTML=buildReport(o);pmClose();document.body.classList.add("prt");
- document.title="Project Plan - "+planName()+(o.ph?" - "+o.ph:"")+" - "+ps(new Date());var done=function(){document.body.classList.remove("prt");document.title=t;r.innerHTML="";window.removeEventListener("afterprint",done)};
+ var hf=prtHF("Project Plan · "+planName()+(o.ph?" · "+o.ph:""),"Status as of "+new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"}),"Samsotech eInvoicing");
+ document.title="Project Plan - "+planName()+(o.ph?" - "+o.ph:"")+" - "+ps(new Date());var done=function(){document.body.classList.remove("prt");document.title=t;r.innerHTML="";hf();window.removeEventListener("afterprint",done)};
  window.addEventListener("afterprint",done);setTimeout(function(){window.print();setTimeout(function(){if(document.body.classList.contains("prt")&&!window.matchMedia("print").matches)done()},1500)},80)}
 function xlsRows(o){var L=gtasks(PL.g),A=agg(L),I=geff(PL.g);var hdr=["Step No","Step","Task No","Task","Owner","Start date","End date","Working days"].concat(o.md?["Man-days","Man-days basis"]:[]).concat(["Progress %","Planned % (today)","Status","Overdue","Remarks"]).concat(o.cm?["Comments"]:[]);
  var rows=L.map(function(t){return[t.sn,t.step,t.sn+"."+t.tn,t.name,t.owner,t.start,t.end,wdays(t.start,t.end)].concat(o.md?[tmd(t),mdMan(t)?"Entered":"Automatic"]:[]).concat([t.pr,Math.round(tplan(t)),t.st,tlate(t)?"Yes":"",t.rem]).concat(o.cm?[gcm(t.id).slice().reverse().map(function(c){return c.at+" "+c.by+": "+c.text}).join("\n")]:[])});
